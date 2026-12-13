@@ -28,9 +28,13 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
+    int maxBeneficio = 0;
     for (int i = 0; i < nProjetos; i++) {
         fscanf(instancia, "%d", &beneficios[i]);
+        if (beneficios[i] > maxBeneficio)
+            maxBeneficio = beneficios[i];
     }
+    int penalizacao = maxBeneficio + 1;
 
     int *incomp = calloc(nProjetos * nProjetos, sizeof(int));
     if (incomp == NULL) {

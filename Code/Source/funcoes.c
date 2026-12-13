@@ -26,6 +26,16 @@ int contaConflitosSolucao(int solucao[], int incomp[], int nProjetos) {
     return conflitos;
 }
 
+int calculaQualidade(int solucao[], int beneficios[], int incomp[], int nProjetos, int penalizacao) {
+
+    int beneficio = calculaBeneficioSolucao(solucao, beneficios, nProjetos);
+    int conflitos = contaConflitosSolucao(solucao, incomp, nProjetos);
+
+    return beneficio - (penalizacao*conflitos);
+}
+
+
+
 void geraSolucaoInicial(int solucao[], int nProjetos) {
 
     for (int i = 0; i < nProjetos; i++)
