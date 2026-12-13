@@ -1,6 +1,6 @@
 #include <stdlib.h>
 
-#include "solucao.h"
+#include "Solucao.h"
 
 void geraSolucaoInicial(int solucao[], int nProjetos) {
 

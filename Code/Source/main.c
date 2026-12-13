@@ -4,12 +4,12 @@
 #include <math.h>
 #include <string.h>
 
-#include "avaliacao.h"
-#include "solucao.h"
-#include "pesquisaLocal.h"
-#include "genetico.h"
+#include "Avaliacao.h"
+#include "Solucao.h"
+#include "PesquisaLocal.h"
+#include "Genetico.h"
 
-static int leInteiro(int argc, char *argv[], char *chave, int valorPorDefeito) {
+int leInteiro(int argc, char *argv[], char *chave, int valorPorDefeito) {
 
     int tam = strlen(chave);
     for (int i = 4; i < argc; i++)
@@ -18,7 +18,7 @@ static int leInteiro(int argc, char *argv[], char *chave, int valorPorDefeito) {
     return valorPorDefeito;
 }
 
-static double leReal(int argc, char *argv[], char *chave, double valorPorDefeito) {
+double leReal(int argc, char *argv[], char *chave, double valorPorDefeito) {
 
     int tam = strlen(chave);
     for (int i = 4; i < argc; i++)
@@ -27,7 +27,7 @@ static double leReal(int argc, char *argv[], char *chave, double valorPorDefeito
     return valorPorDefeito;
 }
 
-static char *leTexto(int argc, char *argv[], char *chave) {
+char *leTexto(int argc, char *argv[], char *chave) {
 
     int tam = strlen(chave);
     for (int i = 4; i < argc; i++)
@@ -157,8 +157,15 @@ int main(int argc, char *argv[]) {
 
         somaInvalidos += percInvalidos;
 
+        int valida = 0;
+        int beneficioValido = 0;
+        if (beneficio >= 0) {
+            valida = 1;
+            beneficioValido = beneficio;
+        }
+
         if (csv != NULL)
-            fprintf(csv, "%s;%s;%d;%d;%d;%.2f\n", argv[1], etiqueta, r + 1, beneficio >= 0 ? beneficio : 0, beneficio >= 0, percInvalidos);
+            fprintf(csv, "%s;%s;%d;%d;%d;%.2f\n", argv[1], etiqueta, r + 1, beneficioValido, valida, percInvalidos);
 
         if (beneficio < 0)
             continue;

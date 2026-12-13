@@ -1,4 +1,4 @@
-#include "avaliacao.h"
+#include "Avaliacao.h"
 
 int calculaBeneficioSolucao(int solucao[], int beneficios[], int nProjetos) {
 

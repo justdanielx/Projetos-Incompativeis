@@ -1,12 +1,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "genetico.h"
-#include "avaliacao.h"
-#include "solucao.h"
-#include "pesquisaLocal.h"
+#include "Genetico.h"
+#include "Avaliacao.h"
+#include "Solucao.h"
+#include "PesquisaLocal.h"
 
-static int torneio(int qualidade[], int tamPopulacao, int tamTorneio) {
+int torneio(int qualidade[], int tamPopulacao, int tamTorneio) {
 
     int melhor = rand() % tamPopulacao;
     for (int i = 1; i < tamTorneio; i++) {
@@ -17,7 +17,7 @@ static int torneio(int qualidade[], int tamPopulacao, int tamTorneio) {
     return melhor;
 }
 
-static int roleta(int qualidade[], int tamPopulacao) {
+int roleta(int qualidade[], int tamPopulacao) {
 
     int minimo = qualidade[0];
     for (int i = 1; i < tamPopulacao; i++)
@@ -38,7 +38,7 @@ static int roleta(int qualidade[], int tamPopulacao) {
     return tamPopulacao - 1;
 }
 
-static void recombinacaoUmPonto(int pai[], int mae[], int filho1[], int filho2[], int nProjetos) {
+void recombinacaoUmPonto(int pai[], int mae[], int filho1[], int filho2[], int nProjetos) {
 
     int corte = 1 + rand() % (nProjetos - 1);
     for (int i = 0; i < nProjetos; i++) {
@@ -52,7 +52,7 @@ static void recombinacaoUmPonto(int pai[], int mae[], int filho1[], int filho2[]
     }
 }
 
-static void recombinacaoUniforme(int pai[], int mae[], int filho1[], int filho2[], int nProjetos) {
+void recombinacaoUniforme(int pai[], int mae[], int filho1[], int filho2[], int nProjetos) {
 
     for (int i = 0; i < nProjetos; i++) {
         if (rand() % 2 == 0) {
@@ -65,14 +65,14 @@ static void recombinacaoUniforme(int pai[], int mae[], int filho1[], int filho2[
     }
 }
 
-static void mutacaoBinaria(int individuo[], int nProjetos, double probMutacao) {
+void mutacaoBinaria(int individuo[], int nProjetos, double probMutacao) {
 
     for (int i = 0; i < nProjetos; i++)
         if (aleatorio01() < probMutacao)
             individuo[i] = 1 - individuo[i];
 }
 
-static void mutacaoTroca(int individuo[], int nProjetos, double probMutacao) {
+void mutacaoTroca(int individuo[], int nProjetos, double probMutacao) {
 
     int uns = 0;
     for (int i = 0; i < nProjetos; i++)
@@ -93,7 +93,7 @@ static void mutacaoTroca(int individuo[], int nProjetos, double probMutacao) {
     }
 }
 
-static void atualizaMelhor(int individuo[], int beneficios[], int incomp[], int nProjetos, int melhorSolucao[], int *melhorBeneficio) {
+void atualizaMelhor(int individuo[], int beneficios[], int incomp[], int nProjetos, int melhorSolucao[], int *melhorBeneficio) {
 
     if (contaConflitosSolucao(individuo, incomp, nProjetos) > 0)
         return;
@@ -143,7 +143,9 @@ int algoritmoGenetico(int melhorSolucao[], int beneficios[], int incomp[], int n
 
             int extra[nProjetos];
             int *filho1 = descendentes + p * nProjetos;
-            int *filho2 = (p + 1 < tam) ? descendentes + (p + 1) * nProjetos : extra;
+            int *filho2 = extra;
+            if (p + 1 < tam)
+                filho2 = descendentes + (p + 1) * nProjetos;
 
             if (aleatorio01() < param.probRecombinacao) {
                 if (param.recombinacao == 2)

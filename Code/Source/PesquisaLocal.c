@@ -1,9 +1,9 @@
 #include <stdlib.h>
 #include <math.h>
 
-#include "pesquisaLocal.h"
-#include "avaliacao.h"
-#include "solucao.h"
+#include "PesquisaLocal.h"
+#include "Avaliacao.h"
+#include "Solucao.h"
 
 void geraVizinho1(int vizinho[], int solucao[], int nProjetos) {
 
@@ -32,7 +32,7 @@ void geraVizinho2(int vizinho[], int solucao[], int incomp[], int nProjetos) {
             vizinho[j] = 0;
 }
 
-static void geraVizinho(int vizinho[], int solucao[], int incomp[], int nProjetos, int vizinhanca) {
+void geraVizinho(int vizinho[], int solucao[], int incomp[], int nProjetos, int vizinhanca) {
 
     if (vizinhanca == 2)
         geraVizinho2(vizinho, solucao, incomp, nProjetos);
