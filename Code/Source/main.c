@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 
 int main(int argc, char *argv[]) {
 
@@ -15,7 +16,34 @@ int main(int argc, char *argv[]) {
     int nParesIncompativeis;
     fscanf(instancia, "%d", &nParesIncompativeis);
 
+    int *beneficios = malloc(nProjetos * sizeof(int));
+    if (beneficios == NULL) {
+        printf("Sem memoria\n");
+        fclose(instancia);
+        return 1;
+    }
 
+    for (int i = 0; i < nProjetos; i++) {
+        fscanf(instancia, "%d", &beneficios[i]);
+    }
+
+    int *incomp = calloc(nProjetos * nProjetos, sizeof(int));
+    if (incomp == NULL) {
+        printf("Sem memoria\n");
+        free(beneficios);
+        fclose(instancia);
+        return 1;
+    }
+
+    for (int i = 0; i < nParesIncompativeis; i++) {
+        int j, k;
+        fscanf(instancia, "%d %d", &j, &k);
+        incomp[(j-1) * nProjetos + (k-1)] = 1;
+        incomp[(k-1) * nProjetos + (j-1)] = 1;
+    }
+
+    free(incomp);
+    free(beneficios);
     fclose(instancia);
     return 0;
 }
