@@ -66,6 +66,15 @@ int main(int argc, char *argv[]) {
     int vizinhanca = 1;
     if (argc >= 6) vizinhanca = atoi(argv[5]);
 
+    int algoritmo = 1;
+    if (argc >= 7) algoritmo = atoi(argv[6]);
+
+    double tMax = 100;
+    if (argc >= 8) tMax = atof(argv[7]);
+
+    double tMin = 0.01;
+    if (argc >= 9) tMin = atof(argv[8]);
+
     int melhorBeneficio = 0;
     int somaBeneficios = 0;
     double somaQuadrados = 0;
@@ -75,7 +84,10 @@ int main(int argc, char *argv[]) {
         int solucao[nProjetos];
         geraSolucaoInicial(solucao, nProjetos);
 
-        trepaColinas(solucao, beneficios, incomp, nProjetos, penalizacao, iteracoes, aceitaIgual, vizinhanca);
+        if (algoritmo == 2)
+            recristalizacao(solucao, beneficios, incomp, nProjetos, penalizacao, tMax, tMin, vizinhanca);
+        else
+            trepaColinas(solucao, beneficios, incomp, nProjetos, penalizacao, iteracoes, aceitaIgual, vizinhanca);
 
         if (contaConflitosSolucao(solucao, incomp, nProjetos) > 0)
             continue;

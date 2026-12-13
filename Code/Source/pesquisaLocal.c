@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <math.h>
 
 #include "pesquisaLocal.h"
 #include "avaliacao.h"
@@ -59,6 +60,54 @@ int trepaColinas(int solucao[], int beneficios[], int incomp[], int nProjetos, i
         if (melhorQualidade < qualidadeAtual)
             melhorQualidade = qualidadeAtual;
     }
+
+    return melhorQualidade;
+}
+
+int recristalizacao(int solucao[], int beneficios[], int incomp[], int nProjetos, int penalizacao, double tMax, double tMin, int vizinhanca) {
+
+    int qualidadeAtual = calculaQualidade(solucao, beneficios, incomp, nProjetos, penalizacao);
+    int melhorQualidade = qualidadeAtual;
+    int melhor[nProjetos];
+    for (int j = 0; j < nProjetos; j++)
+        melhor[j] = solucao[j];
+
+    double t = tMax;
+
+    while (t > tMin) {
+        for (int i = 0; i < 5; i++) {
+            int vizinho[nProjetos];
+            if (vizinhanca == 2)
+                geraVizinho2(vizinho, solucao, incomp, nProjetos);
+            else
+                geraVizinho1(vizinho, solucao, nProjetos);
+
+            int qualidadeVizinho = calculaQualidade(vizinho, beneficios, incomp, nProjetos, penalizacao);
+
+            int aceita = 0;
+            if (qualidadeVizinho >= qualidadeAtual)
+                aceita = 1;
+            else if (rand() / (double)RAND_MAX <= exp((qualidadeVizinho - qualidadeAtual) / t))
+                aceita = 1;
+
+            if (aceita) {
+                for (int j = 0; j < nProjetos; j++)
+                    solucao[j] = vizinho[j];
+                qualidadeAtual = qualidadeVizinho;
+            }
+
+            if (qualidadeAtual > melhorQualidade) {
+                melhorQualidade = qualidadeAtual;
+                for (int j = 0; j < nProjetos; j++)
+                    melhor[j] = solucao[j];
+            }
+        }
+
+        t = t * 0.99;
+    }
+
+    for (int j = 0; j < nProjetos; j++)
+        solucao[j] = melhor[j];
 
     return melhorQualidade;
 }
