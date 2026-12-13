@@ -1,8 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <math.h>
 
-#include "funcoes.h"
+#include "avaliacao.h"
+#include "solucao.h"
+#include "pesquisaLocal.h"
 
 int main(int argc, char *argv[]) {
 
@@ -50,6 +53,50 @@ int main(int argc, char *argv[]) {
         incomp[(j-1) * nProjetos + (k-1)] = 1;
         incomp[(k-1) * nProjetos + (j-1)] = 1;
     }
+
+    int runs = 10;
+    if (argc >= 3) runs = atoi(argv[2]);
+
+    int iteracoes = 10000;
+    if (argc >= 4) iteracoes = atoi(argv[3]);
+
+    int aceitaIgual = 1;
+    if (argc >= 5) aceitaIgual = atoi(argv[4]);
+
+    int melhorBeneficio = 0;
+    int somaBeneficios = 0;
+    double somaQuadrados = 0;
+    int validas = 0;
+
+    for (int r = 0; r < runs; r++) {
+        int solucao[nProjetos];
+        geraSolucaoInicial(solucao, nProjetos);
+
+        trepaColinas(solucao, beneficios, incomp, nProjetos, penalizacao, iteracoes, aceitaIgual);
+
+        if (contaConflitosSolucao(solucao, incomp, nProjetos) > 0)
+            continue;
+
+        validas++;
+
+        int beneficio = calculaBeneficioSolucao(solucao, beneficios, nProjetos);
+        somaBeneficios += beneficio;
+        somaQuadrados += (double)beneficio * beneficio; /* variancia */
+        if (beneficio > melhorBeneficio)
+            melhorBeneficio = beneficio;
+    }
+
+    if (validas > 0) {
+        double media = (double)somaBeneficios / validas;
+        double desvio = sqrt(somaQuadrados / validas - media * media);
+        printf("Melhor: %d\n", melhorBeneficio);
+        printf("MBF: %.2f\n", media);
+        printf("Desvio padrao: %.2f\n", desvio);
+    } else {
+        printf("Nenhuma solucao valida\n");
+    }
+    
+    printf("Invalidas: %.1f%%\n", 100.0 * (runs - validas) / runs);
 
     free(incomp);
     free(beneficios);
