@@ -10,7 +10,11 @@
 
 int main(int argc, char *argv[]) {
 
-    if (argc < 2) return 1;
+    if (argc < 2) {
+        printf("Uso: programa <instancia> [runs] [algoritmo] [restricao] [vizinhanca] [iteracoes] [aceitaIgual] [tMax] [tMin] [arrefecimento] [k] [populacao] [geracoes] [pr] [pm] [selecao] [tamTorneio] [recombinacao] [mutacao] [iteracoesHibrido] [seed] [csv] [etiqueta]\n");
+        printf("Exemplo: programa Instancias/projets_150.txt 10 4 2\n");
+        return 1;
+    }
 
     FILE *instancia = fopen(argv[1], "r");
     if (instancia == NULL) {
