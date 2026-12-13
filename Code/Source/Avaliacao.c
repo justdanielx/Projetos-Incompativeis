@@ -73,7 +73,7 @@ void reparaSolucao(int solucao[], int beneficios[], int incomp[], int nProjetos)
 
 int avaliaSolucao(int solucao[], int beneficios[], int incomp[], int nProjetos, int penalizacao, int restricao) {
 
-    if (restricao == REPARACAO)
+    if (restricao == 2)
         reparaSolucao(solucao, beneficios, incomp, nProjetos);
 
     return calculaQualidade(solucao, beneficios, incomp, nProjetos, penalizacao);

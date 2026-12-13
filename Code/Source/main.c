@@ -2,45 +2,15 @@
 #include <stdlib.h>
 #include <time.h>
 #include <math.h>
-#include <string.h>
 
 #include "Avaliacao.h"
 #include "Solucao.h"
 #include "PesquisaLocal.h"
 #include "Genetico.h"
 
-int leInteiro(int argc, char *argv[], char *chave, int valorPorDefeito) {
-
-    int tam = strlen(chave);
-    for (int i = 4; i < argc; i++)
-        if (strncmp(argv[i], chave, tam) == 0 && argv[i][tam] == '=')
-            return atoi(argv[i] + tam + 1);
-    return valorPorDefeito;
-}
-
-double leReal(int argc, char *argv[], char *chave, double valorPorDefeito) {
-
-    int tam = strlen(chave);
-    for (int i = 4; i < argc; i++)
-        if (strncmp(argv[i], chave, tam) == 0 && argv[i][tam] == '=')
-            return atof(argv[i] + tam + 1);
-    return valorPorDefeito;
-}
-
-char *leTexto(int argc, char *argv[], char *chave) {
-
-    int tam = strlen(chave);
-    for (int i = 4; i < argc; i++)
-        if (strncmp(argv[i], chave, tam) == 0 && argv[i][tam] == '=')
-            return argv[i] + tam + 1;
-    return NULL;
-}
-
 int main(int argc, char *argv[]) {
 
     if (argc < 2) return 1;
-
-    srand(leInteiro(argc, argv, "seed", (int)time(NULL)));
 
     FILE *instancia = fopen(argv[1], "r");
     if (instancia == NULL) {
@@ -86,36 +56,71 @@ int main(int argc, char *argv[]) {
     int runs = 10;
     if (argc >= 3) runs = atoi(argv[2]);
 
-    char *algoritmo = "tc";
-    if (argc >= 4) algoritmo = argv[3];
+    int algoritmo = 1;
+    if (argc >= 4) algoritmo = atoi(argv[3]);
 
-    int iteracoes = leInteiro(argc, argv, "it", 10000);
-    int aceitaIgual = leInteiro(argc, argv, "igual", 1);
-    int vizinhanca = leInteiro(argc, argv, "viz", 1);
-    int restricao = leInteiro(argc, argv, "rest", PENALIZACAO);
-    double tMax = leReal(argc, argv, "tmax", 100);
-    double tMin = leReal(argc, argv, "tmin", 0.01);
-    double arrefecimento = leReal(argc, argv, "arref", 0.99);
-    int iteracoesTemperatura = leInteiro(argc, argv, "k", 5);
+    int restricao = 1;
+    if (argc >= 5) restricao = atoi(argv[4]);
 
-    ParametrosAG param;
-    param.tamPopulacao = leInteiro(argc, argv, "pop", 100);
-    param.geracoes = leInteiro(argc, argv, "ger", 500);
-    param.probRecombinacao = leReal(argc, argv, "pr", 0.7);
-    param.probMutacao = leReal(argc, argv, "pm", 0.001);
-    param.selecao = leInteiro(argc, argv, "sel", 1);
-    param.tamTorneio = leInteiro(argc, argv, "tsize", 2);
-    param.recombinacao = leInteiro(argc, argv, "rec", 1);
-    param.mutacao = leInteiro(argc, argv, "mut", 1);
-    param.restricao = restricao;
-    param.hibrido = SEM_HIBRIDO;
-    param.iteracoesHibrido = leInteiro(argc, argv, "ith", 1000);
-    if (strcmp(algoritmo, "h1") == 0) param.hibrido = HIBRIDO_POPULACAO_INICIAL;
-    if (strcmp(algoritmo, "h2") == 0) param.hibrido = HIBRIDO_POPULACAO_FINAL;
+    int vizinhanca = 1;
+    if (argc >= 6) vizinhanca = atoi(argv[5]);
 
-    char *nomeCsv = leTexto(argc, argv, "csv");
-    char *etiqueta = leTexto(argc, argv, "id");
-    if (etiqueta == NULL) etiqueta = algoritmo;
+    int iteracoes = 10000;
+    if (argc >= 7) iteracoes = atoi(argv[6]);
+
+    int aceitaIgual = 1;
+    if (argc >= 8) aceitaIgual = atoi(argv[7]);
+
+    double tMax = 100;
+    if (argc >= 9) tMax = atof(argv[8]);
+
+    double tMin = 0.01;
+    if (argc >= 10) tMin = atof(argv[9]);
+
+    double arrefecimento = 0.99;
+    if (argc >= 11) arrefecimento = atof(argv[10]);
+
+    int iteracoesTemperatura = 5;
+    if (argc >= 12) iteracoesTemperatura = atoi(argv[11]);
+
+    int tamPopulacao = 100;
+    if (argc >= 13) tamPopulacao = atoi(argv[12]);
+
+    int geracoes = 500;
+    if (argc >= 14) geracoes = atoi(argv[13]);
+
+    double probRecombinacao = 0.7;
+    if (argc >= 15) probRecombinacao = atof(argv[14]);
+
+    double probMutacao = 0.001;
+    if (argc >= 16) probMutacao = atof(argv[15]);
+
+    int selecao = 1;
+    if (argc >= 17) selecao = atoi(argv[16]);
+
+    int tamTorneio = 2;
+    if (argc >= 18) tamTorneio = atoi(argv[17]);
+
+    int recombinacao = 1;
+    if (argc >= 19) recombinacao = atoi(argv[18]);
+
+    int mutacao = 1;
+    if (argc >= 20) mutacao = atoi(argv[19]);
+
+    int iteracoesHibrido = 1000;
+    if (argc >= 21) iteracoesHibrido = atoi(argv[20]);
+
+    int seed = (int)time(NULL);
+    if (argc >= 22) seed = atoi(argv[21]);
+
+    srand(seed);
+
+    char *nomeCsv = NULL;
+    if (argc >= 23) nomeCsv = argv[22];
+
+    char *etiqueta = "sem_nome";
+    if (argc >= 24) etiqueta = argv[23];
+
     FILE *csv = NULL;
     if (nomeCsv != NULL) {
         csv = fopen(nomeCsv, "a");
@@ -140,11 +145,14 @@ int main(int argc, char *argv[]) {
         int beneficio = -1;
         double percInvalidos = 0;
 
-        if (strcmp(algoritmo, "ag") == 0 || strcmp(algoritmo, "h1") == 0 || strcmp(algoritmo, "h2") == 0) {
-            beneficio = algoritmoGenetico(solucao, beneficios, incomp, nProjetos, penalizacao, param, &percInvalidos);
+        if (algoritmo >= 3) {
+            int hibrido = 0;
+            if (algoritmo == 4) hibrido = 1;
+            if (algoritmo == 5) hibrido = 2;
+            beneficio = algoritmoGenetico(solucao, beneficios, incomp, nProjetos, penalizacao, tamPopulacao, geracoes, probRecombinacao, probMutacao, selecao, tamTorneio, recombinacao, mutacao, restricao, hibrido, iteracoesHibrido, &percInvalidos);
         } else {
             geraSolucaoInicial(solucao, nProjetos);
-            if (strcmp(algoritmo, "rs") == 0)
+            if (algoritmo == 2)
                 recristalizacao(solucao, beneficios, incomp, nProjetos, penalizacao, tMax, tMin, arrefecimento, iteracoesTemperatura, vizinhanca, restricao);
             else
                 trepaColinas(solucao, beneficios, incomp, nProjetos, penalizacao, iteracoes, aceitaIgual, vizinhanca, restricao);

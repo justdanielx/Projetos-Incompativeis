@@ -105,9 +105,9 @@ void atualizaMelhor(int individuo[], int beneficios[], int incomp[], int nProjet
     }
 }
 
-int algoritmoGenetico(int melhorSolucao[], int beneficios[], int incomp[], int nProjetos, int penalizacao, ParametrosAG param, double *percInvalidosFinal) {
+int algoritmoGenetico(int melhorSolucao[], int beneficios[], int incomp[], int nProjetos, int penalizacao, int tamPopulacao, int geracoes, double probRecombinacao, double probMutacao, int selecao, int tamTorneio, int recombinacao, int mutacao, int restricao, int hibrido, int iteracoesHibrido, double *percInvalidosFinal) {
 
-    int tam = param.tamPopulacao;
+    int tam = tamPopulacao;
     int *populacao = malloc(sizeof(int) * tam * nProjetos);
     int *descendentes = malloc(sizeof(int) * tam * nProjetos);
     int *qualidade = malloc(sizeof(int) * tam);
@@ -121,22 +121,22 @@ int algoritmoGenetico(int melhorSolucao[], int beneficios[], int incomp[], int n
     for (int p = 0; p < tam; p++) {
         int *individuo = populacao + p * nProjetos;
         geraSolucaoInicial(individuo, nProjetos);
-        if (param.hibrido == HIBRIDO_POPULACAO_INICIAL)
-            qualidade[p] = trepaColinas(individuo, beneficios, incomp, nProjetos, penalizacao, param.iteracoesHibrido, 1, 2, param.restricao);
+        if (hibrido == 1)
+            qualidade[p] = trepaColinas(individuo, beneficios, incomp, nProjetos, penalizacao, iteracoesHibrido, 1, 2, restricao);
         else
-            qualidade[p] = avaliaSolucao(individuo, beneficios, incomp, nProjetos, penalizacao, param.restricao);
+            qualidade[p] = avaliaSolucao(individuo, beneficios, incomp, nProjetos, penalizacao, restricao);
         atualizaMelhor(individuo, beneficios, incomp, nProjetos, melhorSolucao, &melhorBeneficio);
     }
 
-    for (int g = 0; g < param.geracoes; g++) {
+    for (int g = 0; g < geracoes; g++) {
         for (int p = 0; p < tam; p += 2) {
             int iPai, iMae;
-            if (param.selecao == 2) {
+            if (selecao == 2) {
                 iPai = roleta(qualidade, tam);
                 iMae = roleta(qualidade, tam);
             } else {
-                iPai = torneio(qualidade, tam, param.tamTorneio);
-                iMae = torneio(qualidade, tam, param.tamTorneio);
+                iPai = torneio(qualidade, tam, tamTorneio);
+                iMae = torneio(qualidade, tam, tamTorneio);
             }
             int *pai = populacao + iPai * nProjetos;
             int *mae = populacao + iMae * nProjetos;
@@ -147,8 +147,8 @@ int algoritmoGenetico(int melhorSolucao[], int beneficios[], int incomp[], int n
             if (p + 1 < tam)
                 filho2 = descendentes + (p + 1) * nProjetos;
 
-            if (aleatorio01() < param.probRecombinacao) {
-                if (param.recombinacao == 2)
+            if (aleatorio01() < probRecombinacao) {
+                if (recombinacao == 2)
                     recombinacaoUniforme(pai, mae, filho1, filho2, nProjetos);
                 else
                     recombinacaoUmPonto(pai, mae, filho1, filho2, nProjetos);
@@ -160,11 +160,11 @@ int algoritmoGenetico(int melhorSolucao[], int beneficios[], int incomp[], int n
 
         for (int p = 0; p < tam; p++) {
             int *individuo = descendentes + p * nProjetos;
-            if (param.mutacao == 2)
-                mutacaoTroca(individuo, nProjetos, param.probMutacao);
+            if (mutacao == 2)
+                mutacaoTroca(individuo, nProjetos, probMutacao);
             else
-                mutacaoBinaria(individuo, nProjetos, param.probMutacao);
-            qualidade[p] = avaliaSolucao(individuo, beneficios, incomp, nProjetos, penalizacao, param.restricao);
+                mutacaoBinaria(individuo, nProjetos, probMutacao);
+            qualidade[p] = avaliaSolucao(individuo, beneficios, incomp, nProjetos, penalizacao, restricao);
             atualizaMelhor(individuo, beneficios, incomp, nProjetos, melhorSolucao, &melhorBeneficio);
         }
 
@@ -179,10 +179,10 @@ int algoritmoGenetico(int melhorSolucao[], int beneficios[], int incomp[], int n
             invalidos++;
     *percInvalidosFinal = 100.0 * invalidos / tam;
 
-    if (param.hibrido == HIBRIDO_POPULACAO_FINAL) {
+    if (hibrido == 2) {
         for (int p = 0; p < tam; p++) {
             int *individuo = populacao + p * nProjetos;
-            trepaColinas(individuo, beneficios, incomp, nProjetos, penalizacao, param.iteracoesHibrido, 1, 2, param.restricao);
+            trepaColinas(individuo, beneficios, incomp, nProjetos, penalizacao, iteracoesHibrido, 1, 2, restricao);
             atualizaMelhor(individuo, beneficios, incomp, nProjetos, melhorSolucao, &melhorBeneficio);
         }
     }
