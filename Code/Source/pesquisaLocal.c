@@ -3,16 +3,16 @@
 
 #include "pesquisaLocal.h"
 #include "avaliacao.h"
+#include "solucao.h"
 
 void geraVizinho1(int vizinho[], int solucao[], int nProjetos) {
-    
+
     for (int i = 0; i < nProjetos; i++)
         vizinho[i] = solucao[i];
 
     int pos = rand() % nProjetos;
     if (vizinho[pos] == 0) vizinho[pos] = 1;
     else if (vizinho[pos] == 1) vizinho[pos] = 0;
-
 }
 
 void geraVizinho2(int vizinho[], int solucao[], int incomp[], int nProjetos) {
@@ -21,29 +21,35 @@ void geraVizinho2(int vizinho[], int solucao[], int incomp[], int nProjetos) {
         vizinho[i] = solucao[i];
 
     int pos = rand() % nProjetos;
-    if (vizinho[pos] == 1) vizinho[pos] = 0;
-    else if (vizinho[pos] == 0) {
-        vizinho[pos] = 1;
-        for (int i = 0; i < nProjetos; i++) {
-            if (incomp[pos * nProjetos + i] == 1)
-                vizinho[i] = 0;
-        }
+    if (vizinho[pos] == 1) {
+        vizinho[pos] = 0;
+        return;
     }
+
+    vizinho[pos] = 1;
+    for (int j = 0; j < nProjetos; j++)
+        if (incomp[pos * nProjetos + j] == 1)
+            vizinho[j] = 0;
 }
 
-int trepaColinas(int solucao[], int beneficios[], int incomp[], int nProjetos, int penalizacao, int iteracoes, int aceitaIgual, int vizinhanca) {
+static void geraVizinho(int vizinho[], int solucao[], int incomp[], int nProjetos, int vizinhanca) {
+
+    if (vizinhanca == 2)
+        geraVizinho2(vizinho, solucao, incomp, nProjetos);
+    else
+        geraVizinho1(vizinho, solucao, nProjetos);
+}
+
+int trepaColinas(int solucao[], int beneficios[], int incomp[], int nProjetos, int penalizacao, int iteracoes, int aceitaIgual, int vizinhanca, int restricao) {
     
-    int qualidadeAtual = calculaQualidade(solucao, beneficios, incomp, nProjetos, penalizacao);
+    int qualidadeAtual = avaliaSolucao(solucao, beneficios, incomp, nProjetos, penalizacao, restricao);
     int melhorQualidade = qualidadeAtual;
 
     for (int i = 0; i < iteracoes; i++) {
         int vizinho[nProjetos];
-        if (vizinhanca == 1)
-            geraVizinho1(vizinho, solucao, nProjetos);
-        else
-            geraVizinho2(vizinho, solucao, incomp, nProjetos);
+        geraVizinho(vizinho, solucao, incomp, nProjetos, vizinhanca);
 
-        int qualidadeVizinho = calculaQualidade(vizinho, beneficios, incomp, nProjetos, penalizacao);
+        int qualidadeVizinho = avaliaSolucao(vizinho, beneficios, incomp, nProjetos, penalizacao, restricao);
 
         int aceita = 0;
         if (qualidadeVizinho > qualidadeAtual)
@@ -64,50 +70,40 @@ int trepaColinas(int solucao[], int beneficios[], int incomp[], int nProjetos, i
     return melhorQualidade;
 }
 
-int recristalizacao(int solucao[], int beneficios[], int incomp[], int nProjetos, int penalizacao, double tMax, double tMin, int vizinhanca) {
+int recristalizacao(int solucao[], int beneficios[], int incomp[], int nProjetos, int penalizacao, double tMax, double tMin, double arrefecimento, int iteracoesTemperatura, int vizinhanca, int restricao) {
 
-    int qualidadeAtual = calculaQualidade(solucao, beneficios, incomp, nProjetos, penalizacao);
+    int qualidadeAtual = avaliaSolucao(solucao, beneficios, incomp, nProjetos, penalizacao, restricao);
     int melhorQualidade = qualidadeAtual;
-    int melhor[nProjetos];
-    for (int j = 0; j < nProjetos; j++)
-        melhor[j] = solucao[j];
+    int melhorSolucao[nProjetos];
+    copiaSolucao(melhorSolucao, solucao, nProjetos);
 
     double t = tMax;
-
     while (t > tMin) {
-        for (int i = 0; i < 5; i++) {
+        for (int k = 0; k < iteracoesTemperatura; k++) {
             int vizinho[nProjetos];
-            if (vizinhanca == 2)
-                geraVizinho2(vizinho, solucao, incomp, nProjetos);
-            else
-                geraVizinho1(vizinho, solucao, nProjetos);
+            geraVizinho(vizinho, solucao, incomp, nProjetos, vizinhanca);
 
-            int qualidadeVizinho = calculaQualidade(vizinho, beneficios, incomp, nProjetos, penalizacao);
+            int qualidadeVizinho = avaliaSolucao(vizinho, beneficios, incomp, nProjetos, penalizacao, restricao);
 
             int aceita = 0;
             if (qualidadeVizinho >= qualidadeAtual)
                 aceita = 1;
-            else if (rand() / (double)RAND_MAX <= exp((qualidadeVizinho - qualidadeAtual) / t))
+            else if (aleatorio01() < exp((qualidadeVizinho - qualidadeAtual) / t))
                 aceita = 1;
 
             if (aceita) {
-                for (int j = 0; j < nProjetos; j++)
-                    solucao[j] = vizinho[j];
+                copiaSolucao(solucao, vizinho, nProjetos);
                 qualidadeAtual = qualidadeVizinho;
             }
 
             if (qualidadeAtual > melhorQualidade) {
                 melhorQualidade = qualidadeAtual;
-                for (int j = 0; j < nProjetos; j++)
-                    melhor[j] = solucao[j];
+                copiaSolucao(melhorSolucao, solucao, nProjetos);
             }
         }
-
-        t = t * 0.99;
+        t = t * arrefecimento;
     }
 
-    for (int j = 0; j < nProjetos; j++)
-        solucao[j] = melhor[j];
-
+    copiaSolucao(solucao, melhorSolucao, nProjetos);
     return melhorQualidade;
 }
